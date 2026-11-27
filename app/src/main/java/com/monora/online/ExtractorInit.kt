@@ -54,8 +54,8 @@ object ExtractorInit {
             val context = AppContextHolder.appContext
             val client = OkHttpClient.Builder()
                 .cache(Cache(File(context.cacheDir, "youtube_cache"), 64L * 1024 * 1024))
-                .connectTimeout(15, TimeUnit.SECONDS)
-                .readTimeout(25, TimeUnit.SECONDS)
+                .connectTimeout(20, TimeUnit.SECONDS)
+                .readTimeout(30, TimeUnit.SECONDS)
                 .build()
             NewPipe.init(OkHttpDownloader(client), Localization("en", "US"))
             initialized = true

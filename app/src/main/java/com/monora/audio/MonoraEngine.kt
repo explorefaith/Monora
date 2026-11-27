@@ -45,6 +45,7 @@ object MonoraEngine {
     fun setVolume(volume: Float) = nativeSetVolume(volume)
     fun setEqualizerBand(band: Int, gainDb: Float) = nativeSetEqualizerBand(band, gainDb)
     fun setEqualizerEnabled(enabled: Boolean) = nativeSetEqualizerEnabled(enabled)
+    fun playTestTone() = nativePlayTestTone()
     fun setListener(listener: EngineListener?) = nativeSetListener(listener)
 
     fun positionMs(): Long = nativePositionMs()
@@ -80,5 +81,6 @@ object MonoraEngine {
     private external fun nativeSetVolume(volume: Float)
     private external fun nativeSetEqualizerBand(band: Int, gainDb: Float)
     private external fun nativeSetEqualizerEnabled(enabled: Boolean)
+    private external fun nativePlayTestTone()
     private external fun nativeSetListener(listener: EngineListener?)
 }

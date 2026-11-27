@@ -3,11 +3,13 @@
 #include <android/log.h>
 #include <algorithm>
 #include <chrono>
+#include <cmath>
 
 namespace monora {
 
 namespace {
 
+constexpr auto kLogTag = "MonoraEngine";
 constexpr int kDecodeChunkFrames = 2048;
 constexpr int kPrimeTargetFrames = 8192;
 constexpr int kMaxCallbackFrames = 4096;
@@ -360,6 +362,28 @@ void PlayerEngine::setEqualizerBand(int band, double gainDb) {
 void PlayerEngine::setEqualizerEnabled(bool enabled) {
     std::lock_guard<std::mutex> guard(equalizerMutex_);
     equalizer_.setEnabled(enabled);
+}
+
+void PlayerEngine::playTestTone() {
+    std::lock_guard<std::mutex> guard(engineMutex_);
+    __android_log_print(ANDROID_LOG_INFO, kLogTag, "test tone requested");
+    ring_.configure(48000, 2);
+    std::vector<float> tone(static_cast<size_t>(48000) * 2);
+    for (size_t frame = 0; frame < tone.size() / 2; ++frame) {
+        float sample = 0.35f * std::sin(2.0 * 3.14159265358979323846 * 440.0 * frame / 48000.0);
+        tone[frame * 2] = sample;
+        tone[frame * 2 + 1] = sample;
+    }
+    ring_.write(tone.data(), static_cast<size_t>(48000));
+    if (output_.sampleRate() != 48000 || output_.channels() != 2 || !output_.isStreamOpen()) {
+        output_.close();
+        output_.open(48000, 2, [this](float* output, int frames) {
+            return renderAudio(output, frames);
+        });
+    }
+    if (!output_.start()) {
+        __android_log_print(ANDROID_LOG_ERROR, kLogTag, "test tone output start failed");
+    }
 }
 
 }

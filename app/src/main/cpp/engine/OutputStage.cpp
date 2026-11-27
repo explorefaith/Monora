@@ -27,19 +27,14 @@ aaudio_data_callback_result_t OutputStage::renderRequested(AAudioStream*, void* 
     return AAUDIO_CALLBACK_RESULT_CONTINUE;
 }
 
-bool OutputStage::open(int sampleRate, int channels, const RenderCallback& callback) {
-    close();
-    callback_ = callback;
-    sampleRate_ = sampleRate;
-    channels_ = channels;
-
+bool OutputStage::openWithConfig(int sampleRate, int channels, aaudio_performance_mode_t performanceMode) {
     AAudioStreamBuilder* builder = nullptr;
     aaudio_result_t result = AAudio_createStreamBuilder(&builder);
     if (result != AAUDIO_OK || builder == nullptr) {
         lastError_ = "builder";
         return false;
     }
-    AAudioStreamBuilder_setPerformanceMode(builder, AAUDIO_PERFORMANCE_MODE_LOW_LATENCY);
+    AAudioStreamBuilder_setPerformanceMode(builder, performanceMode);
     AAudioStreamBuilder_setUsage(builder, AAUDIO_USAGE_MEDIA);
     AAudioStreamBuilder_setContentType(builder, AAUDIO_CONTENT_TYPE_MUSIC);
     AAudioStreamBuilder_setFormat(builder, AAUDIO_FORMAT_PCM_FLOAT);
@@ -57,12 +52,27 @@ bool OutputStage::open(int sampleRate, int channels, const RenderCallback& callb
     AAudioStreamBuilder_delete(builder);
     if (result != AAUDIO_OK) {
         lastError_ = AAudio_convertResultToText(result);
+        __android_log_print(ANDROID_LOG_ERROR, kLogTag, "open failed rate=%d ch=%d mode=%d err=%s",
+                            sampleRate, channels, performanceMode, lastError_.c_str());
         stream_ = nullptr;
         return false;
     }
-    __android_log_print(ANDROID_LOG_INFO, kLogTag, "open rate=%d ch=%d burst=%d", sampleRate, channels,
-                        AAudioStream_getFramesPerBurst(stream_));
+    __android_log_print(ANDROID_LOG_INFO, kLogTag, "open rate=%d ch=%d mode=%d burst=%d", sampleRate, channels,
+                        performanceMode, AAudioStream_getFramesPerBurst(stream_));
     return true;
+}
+
+bool OutputStage::open(int sampleRate, int channels, const RenderCallback& callback) {
+    close();
+    callback_ = callback;
+    sampleRate_ = sampleRate;
+    channels_ = channels;
+
+    if (openWithConfig(sampleRate, channels, AAUDIO_PERFORMANCE_MODE_LOW_LATENCY)) return true;
+    __android_log_print(ANDROID_LOG_WARN, kLogTag, "low-latency open failed, retrying without performance mode");
+    if (openWithConfig(sampleRate, channels, AAUDIO_PERFORMANCE_MODE_NONE)) return true;
+    __android_log_print(ANDROID_LOG_ERROR, kLogTag, "all output configurations failed: %s", lastError_.c_str());
+    return false;
 }
 
 void OutputStage::close() {
@@ -73,9 +83,17 @@ void OutputStage::close() {
 }
 
 bool OutputStage::start() {
-    if (stream_ == nullptr) return false;
+    if (stream_ == nullptr) {
+        __android_log_print(ANDROID_LOG_ERROR, kLogTag, "start called with no stream");
+        return false;
+    }
     aaudio_result_t result = AAudioStream_requestStart(stream_);
-    return result == AAUDIO_OK;
+    if (result != AAUDIO_OK) {
+        __android_log_print(ANDROID_LOG_ERROR, kLogTag, "start failed %d", result);
+        return false;
+    }
+    __android_log_print(ANDROID_LOG_INFO, kLogTag, "started");
+    return true;
 }
 
 bool OutputStage::pause() {

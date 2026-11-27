@@ -215,3 +215,8 @@ extern "C" JNIEXPORT void JNICALL
 Java_com_monora_audio_MonoraEngine_nativeSetEqualizerEnabled(JNIEnv*, jobject, jboolean enabled) {
     monora::sharedEngine().setEqualizerEnabled(enabled);
 }
+
+extern "C" JNIEXPORT void JNICALL
+Java_com_monora_audio_MonoraEngine_nativePlayTestTone(JNIEnv*, jobject) {
+    monora::sharedEngine().playTestTone();
+}

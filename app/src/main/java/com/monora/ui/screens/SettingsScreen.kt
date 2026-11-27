@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -112,6 +113,28 @@ fun SettingsScreen() {
                             fontWeight = FontWeight.Medium,
                             color = colors.accent,
                             modifier = Modifier.clickable { MonoraActions.navigate("equalizer") }
+                        )
+                    }
+                    Spacer(modifier = Modifier.height(10.dp))
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = "Speaker test (1 second tone)",
+                            fontSize = 14.sp,
+                            color = colors.textPrimary
+                        )
+                        Text(
+                            text = "PLAY TONE",
+                            fontSize = 13.sp,
+                            fontWeight = FontWeight.Medium,
+                            color = colors.accent,
+                            modifier = Modifier.clickable {
+                                com.monora.audio.MonoraEngine.playTestTone()
+                                updateDialog = "A test tone is playing for one second.\n\nHeard it? Audio output works.\nSilent? This device has an audio output problem."
+                            }
                         )
                     }
                 }

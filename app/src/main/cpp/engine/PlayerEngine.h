@@ -54,6 +54,7 @@ public:
     void setVolume(float volume);
     void setEqualizerBand(int band, double gainDb);
     void setEqualizerEnabled(bool enabled);
+    void playTestTone();
 
 private:
     void decoderLoop();

@@ -13,6 +13,7 @@ public:
     ~OutputStage();
 
     bool open(int sampleRate, int channels, const RenderCallback& callback);
+    bool openWithConfig(int sampleRate, int channels, aaudio_performance_mode_t performanceMode);
     void close();
 
     bool start();

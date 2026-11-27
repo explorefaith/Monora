@@ -72,11 +72,15 @@ fun ExploreScreen() {
     var failed by remember { mutableStateOf(false) }
     var resolvingUrl by remember { mutableStateOf<String?>(null) }
 
-    fun runSearch(query: String) {
+    fun runSearch(query: String, retries: Int = 1) {
         loading = true
         failed = false
         scope.launch {
-            val found = OnlineService.search(query)
+            var found = OnlineService.search(query)
+            if (found.isEmpty() && retries > 0) {
+                kotlinx.coroutines.delay(1200)
+                found = OnlineService.search(query)
+            }
             results = found
             loading = false
             failed = found.isEmpty()
@@ -194,27 +198,28 @@ fun ExploreScreen() {
             }
 
             item {
-                Row(
-                    modifier = Modifier.padding(top = 16.dp, bottom = 8.dp),
+                androidx.compose.foundation.lazy.LazyRow(
                     horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
-                    OnlineService.moodChips.forEach { (chip, query) ->
-                        val selected = activeQuery == query
-                        Text(
-                            text = chip,
-                            fontSize = 13.sp,
-                            fontWeight = FontWeight.Medium,
-                            color = if (selected) colors.onAccent else colors.textPrimary,
-                            modifier = Modifier
-                                .clip(RoundedCornerShape(999.dp))
-                                .background(if (selected) colors.accent else colors.surface)
-                                .clickable {
-                                    searchInput = ""
-                                    activeQuery = query
-                                    runSearch(query)
-                                }
-                                .padding(horizontal = 16.dp, vertical = 9.dp)
-                        )
+                    item {
+                        OnlineService.moodChips.forEach { (chip, query) ->
+                            val selected = activeQuery == query
+                            Text(
+                                text = chip,
+                                fontSize = 13.sp,
+                                fontWeight = FontWeight.Medium,
+                                color = if (selected) colors.onAccent else colors.textPrimary,
+                                modifier = Modifier
+                                    .clip(RoundedCornerShape(999.dp))
+                                    .background(if (selected) colors.accent else colors.surface)
+                                    .clickable {
+                                        searchInput = ""
+                                        activeQuery = query
+                                        runSearch(query)
+                                    }
+                                    .padding(horizontal = 16.dp, vertical = 9.dp)
+                            )
+                        }
                     }
                 }
             }
