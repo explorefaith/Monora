@@ -40,6 +40,8 @@ object PlayerState : EngineListener {
         snapshot.value = snapshot.value.copy(tracks = tracks, currentIndex = startIndex)
         prepareScope.launch {
             MonoraEngine.prepare(tracks, startIndex)
+            MonoraEngine.play()
+            snapshot.value = snapshot.value.copy(isPlaying = true)
         }
     }
 
