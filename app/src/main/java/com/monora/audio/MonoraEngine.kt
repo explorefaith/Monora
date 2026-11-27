@@ -5,7 +5,8 @@ data class NativeTrack(
     val title: String,
     val artist: String,
     val album: String,
-    val durationMs: Long
+    val durationMs: Long,
+    val thumbnail: String = ""
 )
 
 interface EngineListener {
@@ -28,6 +29,7 @@ object MonoraEngine {
             tracks.map { it.artist }.toTypedArray(),
             tracks.map { it.album }.toTypedArray(),
             tracks.map { it.durationMs }.toLongArray(),
+            tracks.map { it.thumbnail }.toTypedArray(),
             startIndex
         )
     }
@@ -63,6 +65,7 @@ object MonoraEngine {
         artists: Array<String>,
         albums: Array<String>,
         durations: LongArray,
+        thumbnails: Array<String>,
         startIndex: Int
     )
 

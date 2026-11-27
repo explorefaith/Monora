@@ -6,6 +6,7 @@ import com.monora.audio.NativeTrack
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
 
 data class PlayerSnapshot(
     val tracks: List<NativeTrack> = emptyList(),
@@ -33,9 +34,13 @@ object PlayerState : EngineListener {
         MonoraEngine.setListener(this)
     }
 
+    private val prepareScope = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.Default)
+
     fun setQueue(tracks: List<NativeTrack>, startIndex: Int) {
         snapshot.value = snapshot.value.copy(tracks = tracks, currentIndex = startIndex)
-        MonoraEngine.prepare(tracks, startIndex)
+        prepareScope.launch {
+            MonoraEngine.prepare(tracks, startIndex)
+        }
     }
 
     fun togglePlay() {

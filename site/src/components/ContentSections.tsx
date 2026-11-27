@@ -57,7 +57,17 @@ const features = [
       </svg>
     ),
     title: "Nothing calls home",
-    body: "No account, no telemetry, no ads. The single network request Monora can make is a lyrics lookup."
+    body: "No account, no telemetry, no ads. Your library never leaves the device."
+  },
+  {
+    icon: (
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="12" cy="12" r="9" />
+        <path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9S14.5 18.4 12 21M12 3c-2.5 2.6-3.8 5.7-3.8 9s1.3 6.4 3.8 9" />
+      </svg>
+    ),
+    title: "Search and stream online",
+    body: "The Explore tab searches YouTube for songs, then streams the audio straight into the same engine."
   }
 ];
 
@@ -167,8 +177,8 @@ export function InstallGuide() {
           ))}
         </ol>
         <div className="center-actions">
-          <a className="btn-primary" href="/Monora-v1.1.0.apk" download>
-            Download v1.1.0
+          <a className="btn-primary" href="/Monora-v1.2.0.apk" download>
+            Download v1.2.0
           </a>
         </div>
       </div>

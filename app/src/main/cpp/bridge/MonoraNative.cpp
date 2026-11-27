@@ -128,7 +128,9 @@ Java_com_monora_audio_MonoraEngine_nativePrepare(JNIEnv* env,
                                                  jobjectArray artists,
                                                  jobjectArray albums,
                                                  jlongArray durations,
+                                                 jobjectArray thumbnails,
                                                  jint startIndex) {
+    (void)thumbnails;
     std::vector<monora::Track> tracks = monora::readTracks(env, paths, titles, artists, albums, durations);
     monora::sharedEngine().prepare(std::move(tracks), startIndex);
 }

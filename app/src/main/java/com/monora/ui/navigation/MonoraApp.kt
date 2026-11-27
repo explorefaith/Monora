@@ -28,6 +28,7 @@ import com.monora.playback.PlayerState
 import com.monora.ui.components.GlassBottomNav
 import com.monora.ui.components.VinylMiniPlayer
 import com.monora.ui.screens.EqualizerScreen
+import com.monora.ui.screens.ExploreScreen
 import com.monora.ui.screens.FavoritesScreen
 import com.monora.ui.screens.FoldersScreen
 import com.monora.ui.screens.HomeScreen
@@ -78,6 +79,7 @@ fun MonoraApp() {
                 composable("home") { HomeScreen(onNavigate = { MonoraActions.onNavigate?.invoke(it) }) }
                 composable("favorites") { FavoritesScreen() }
                 composable("library") { LibraryScreen() }
+                composable("explore") { ExploreScreen() }
                 composable("settings") { SettingsScreen() }
                 composable("equalizer") { EqualizerScreen() }
                 composable("folders") { FoldersScreen(onOpenNowPlaying = { showNowPlaying = true }) }

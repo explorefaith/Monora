@@ -71,7 +71,8 @@ fun FavoritesScreen() {
                         modifier = Modifier
                             .size(44.dp)
                             .clip(CircleShape)
-                            .background(colors.surfaceRaised),
+                            .background(colors.surfaceRaised)
+                            .clickable { com.monora.playback.MonoraActions.navigate("settings") },
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(

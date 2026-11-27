@@ -19,6 +19,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Cloud
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.KeyboardArrowDown
@@ -114,6 +115,15 @@ fun SettingsScreen() {
                         )
                     }
                 }
+            }
+
+            item {
+                SettingsCard(
+                    icon = Icons.Filled.Cloud,
+                    title = "ONLINE",
+                    subtitle = "YouTube powered search · Explore tab",
+                    onClick = { MonoraActions.navigate("explore") }
+                )
             }
 
             item {

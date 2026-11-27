@@ -13,10 +13,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Explore
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.LibraryMusic
-import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -46,7 +46,7 @@ fun GlassBottomNav(
         NavDestination("home", Icons.Filled.Home, "Home"),
         NavDestination("favorites", Icons.Filled.Favorite, "Favorites"),
         NavDestination("library", Icons.Filled.LibraryMusic, "Library"),
-        NavDestination("settings", Icons.Filled.Settings, "Settings")
+        NavDestination("explore", Icons.Filled.Explore, "Explore")
     )
 
     Row(

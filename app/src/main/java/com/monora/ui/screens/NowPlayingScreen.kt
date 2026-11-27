@@ -84,7 +84,9 @@ fun NowPlayingOverlay(onDismiss: () -> Unit) {
 
     Box(modifier = Modifier.fillMaxSize().background(Color(0xFF141311))) {
         AsyncImage(
-            model = TrackRepository.coverModel(track.path, TrackRepository.albumIdFor(track.path)),
+            model = track.thumbnail.ifBlank {
+                TrackRepository.coverModel(track.path, TrackRepository.albumIdFor(track.path))
+            },
             contentDescription = null,
             contentScale = ContentScale.Crop,
             modifier = Modifier
@@ -155,7 +157,8 @@ fun NowPlayingOverlay(onDismiss: () -> Unit) {
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(330.dp),
-                        cornerRadius = 24.dp
+                        cornerRadius = 24.dp,
+                        thumbnail = track.thumbnail
                     )
                 } else {
                     LyricsPanel(

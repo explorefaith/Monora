@@ -19,10 +19,13 @@ fun TrackCover(
     path: String,
     albumId: Long,
     modifier: Modifier = Modifier,
-    cornerRadius: Dp = 8.dp
+    cornerRadius: Dp = 8.dp,
+    thumbnail: String? = null
 ) {
+    val data = thumbnail?.takeIf { it.isNotBlank() }
+        ?: TrackRepository.coverModel(path, albumId)
     val request = ImageRequest.Builder(LocalContext.current)
-        .data(TrackRepository.coverModel(path, albumId))
+        .data(data)
         .crossfade(180)
         .build()
 

@@ -84,7 +84,8 @@ fun VinylMiniPlayer(hazeState: HazeState) {
                         modifier = Modifier
                             .size(34.dp)
                             .rotate(if (playerState.isPlaying) angle else 0f),
-                        cornerRadius = 100.dp
+                        cornerRadius = 100.dp,
+                        thumbnail = track.thumbnail
                     )
                 }
                 Box(

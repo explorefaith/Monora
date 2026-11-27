@@ -1,11 +1,11 @@
 const notes = [
-  "New home screen with featured music, listening stats and play counts",
-  "Favorites — tap the heart on any song to keep it here",
-  "Library tabs for songs, albums and artists with A-Z index and sorting",
-  "Vinyl-disc mini player and a floating liquid-glass navigation bar",
+  "Online search and streaming — the Explore tab is powered by YouTube",
+  "Quick Picks and mood chips: Energy, Relax, Workout and Focus",
+  "Home screen with featured music, listening stats and play counts",
+  "Favorites, library tabs for albums and artists, A-Z index",
+  "Vinyl-disc mini player and floating liquid-glass navigation",
   "199 built-in nature covers for songs without embedded artwork",
-  "Synced lyrics, five-band equalizer, home screen widget",
-  "Light, dark and system themes; signed release APK"
+  "Synced lyrics, five-band equalizer, light and dark themes"
 ];
 
 export default function ReleaseNotes() {
@@ -13,8 +13,8 @@ export default function ReleaseNotes() {
     <section className="section section-tint">
       <div className="container">
         <div className="section-head">
-          <p className="section-eyebrow">Version 1.1.0</p>
-          <h2>Inside version 1.1.0</h2>
+          <p className="section-eyebrow">Version 1.2.0</p>
+          <h2>Inside version 1.2.0</h2>
           <p className="lede">
             Everything the first public build ships, nothing held back.
           </p>

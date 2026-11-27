@@ -3,3 +3,7 @@
     native <methods>;
 }
 -keep class androidx.glance.** { *; }
+
+-dontwarn java.beans.**
+-dontwarn javax.script.**
+-dontwarn org.mozilla.javascript.engine.**
