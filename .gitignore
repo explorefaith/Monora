@@ -1,0 +1,17 @@
+.gradle/
+build/
+local.properties
+.idea/
+*.iml
+captures/
+.externalNativeBuild/
+.cxx/
+app/.cxx/
+third_party/taglib/build/
+node_modules/
+dist/
+site-static-backup/
+/Monora-v1.0.0.apk
+.zcode/
+*.keystore
+*.jks
