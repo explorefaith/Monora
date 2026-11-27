@@ -3,6 +3,7 @@ package com.monora
 import android.app.Application
 import com.monora.library.ArtworkStore
 import com.monora.library.CoverFallback
+import com.monora.library.LocalData
 import com.monora.playback.PlayerState
 
 class MonoraApplication : Application() {
@@ -10,6 +11,7 @@ class MonoraApplication : Application() {
         super.onCreate()
         ArtworkStore.initialize(this)
         CoverFallback.initialize(this)
+        LocalData.initialize(this)
         PlayerState.initialize()
     }
 }

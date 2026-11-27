@@ -8,7 +8,8 @@ import com.monora.audio.NativeTrack
 
 data class IndexedTrack(
     val track: NativeTrack,
-    val albumId: Long
+    val albumId: Long,
+    val bitrateKbps: Int = 0
 )
 
 object MediaStoreIndexer {
@@ -23,7 +24,8 @@ object MediaStoreIndexer {
             MediaStore.Audio.Media.ALBUM,
             MediaStore.Audio.Media.DURATION,
             MediaStore.Audio.Media.DATA,
-            MediaStore.Audio.Media.ALBUM_ID
+            MediaStore.Audio.Media.ALBUM_ID,
+            MediaStore.Audio.Media.BITRATE
         )
         val tracks = mutableListOf<IndexedTrack>()
         val sortOrder = MediaStore.Audio.Media.TITLE + " COLLATE NOCASE ASC"
@@ -41,6 +43,7 @@ object MediaStoreIndexer {
             val durationColumn = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.DURATION)
             val pathColumn = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.DATA)
             val albumIdColumn = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.ALBUM_ID)
+            val bitrateColumn = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.BITRATE)
 
             while (cursor.moveToNext()) {
                 val path = cursor.getString(pathColumn)
@@ -52,7 +55,7 @@ object MediaStoreIndexer {
                     album = cursor.getString(albumColumn)?.ifEmpty { "Unknown Album" } ?: "Unknown Album",
                     durationMs = cursor.getLong(durationColumn)
                 )
-                tracks.add(IndexedTrack(track, cursor.getLong(albumIdColumn)))
+                tracks.add(IndexedTrack(track, cursor.getLong(albumIdColumn), cursor.getInt(bitrateColumn) / 1000))
             }
         }
         return tracks

@@ -5,6 +5,17 @@ import android.content.Intent
 import com.monora.audio.MonoraEngine
 
 object MonoraActions {
+    var onOpenNowPlaying: (() -> Unit)? = null
+    var onNavigate: ((String) -> Unit)? = null
+
+    fun openNowPlaying() {
+        onOpenNowPlaying?.invoke()
+    }
+
+    fun navigate(route: String) {
+        onNavigate?.invoke(route)
+    }
+
     fun skipNext() {
         MonoraEngine.skipNext()
     }

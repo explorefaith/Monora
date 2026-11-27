@@ -1,102 +1,115 @@
 package com.monora.ui.navigation
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Folder
-import androidx.compose.material.icons.filled.GraphicEq
-import androidx.compose.material.icons.filled.MusicNote
-import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material3.Icon
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.NavigationBarItemDefaults
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import com.monora.library.LocalData
+import com.monora.playback.MonoraActions
+import com.monora.playback.PlayerState
+import com.monora.ui.components.GlassBottomNav
+import com.monora.ui.components.VinylMiniPlayer
 import com.monora.ui.screens.EqualizerScreen
+import com.monora.ui.screens.FavoritesScreen
 import com.monora.ui.screens.FoldersScreen
+import com.monora.ui.screens.HomeScreen
 import com.monora.ui.screens.LibraryScreen
 import com.monora.ui.screens.NowPlayingOverlay
 import com.monora.ui.screens.SettingsScreen
 import com.monora.ui.theme.MonoraTheme
+import dev.chrisbanes.haze.HazeState
+import dev.chrisbanes.haze.hazeSource
 
 @Composable
 fun MonoraApp() {
     val navController = rememberNavController()
-    var currentTab by rememberSaveable { mutableStateOf("library") }
+    var currentTab by rememberSaveable { mutableStateOf("home") }
     var showNowPlaying by rememberSaveable { mutableStateOf(false) }
     val colors = MonoraTheme.colors
+    val themeMode by LocalData.themeMode.collectAsState()
+    val playerState by PlayerState.state.collectAsState()
+    val hazeState = remember { HazeState() }
 
-    Box(modifier = Modifier.fillMaxSize().background(colors.background)) {
-        NavHost(
-            navController = navController,
-            startDestination = currentTab,
-            modifier = Modifier.fillMaxSize()
-        ) {
-            composable("library") {
-                LibraryScreen(onOpenNowPlaying = { showNowPlaying = true })
-            }
-            composable("folders") {
-                FoldersScreen(onOpenNowPlaying = { showNowPlaying = true })
-            }
-            composable("equalizer") {
-                EqualizerScreen()
-            }
-            composable("settings") {
-                SettingsScreen()
-            }
-        }
-
-        androidx.compose.animation.AnimatedVisibility(
-            visible = !showNowPlaying,
-            modifier = Modifier.align(Alignment.BottomCenter)
-        ) {
-            NavigationBar(containerColor = colors.surface, tonalElevation = 0.dp) {
-                val items = listOf(
-                    Triple("library", Icons.Filled.MusicNote, "TRACKS"),
-                    Triple("folders", Icons.Filled.Folder, "FOLDERS"),
-                    Triple("equalizer", Icons.Filled.GraphicEq, "EQ"),
-                    Triple("settings", Icons.Filled.Settings, "SETUP")
-                )
-                items.forEach { (route, icon, label) ->
-                    NavigationBarItem(
-                        selected = currentTab == route,
-                        onClick = {
-                            currentTab = route
-                            navController.navigate(route) {
-                                popUpTo(navController.graph.startDestinationId) { saveState = true }
-                                launchSingleTop = true
-                                restoreState = true
-                            }
-                        },
-                        icon = { Icon(icon, contentDescription = label, tint = colors.textSecondary) },
-                        label = {
-                            Text(text = label, style = MonoraTheme.typography.labelSmall, color = colors.textSecondary)
-                        },
-                        colors = NavigationBarItemDefaults.colors(
-                            selectedIconColor = colors.accent,
-                            selectedTextColor = colors.textPrimary,
-                            indicatorColor = colors.surfaceRaised
-                        )
-                    )
-                }
+    LaunchedEffect(Unit) {
+        MonoraActions.onOpenNowPlaying = { showNowPlaying = true }
+        MonoraActions.onNavigate = { route ->
+            currentTab = route
+            navController.navigate(route) {
+                popUpTo(navController.graph.startDestinationId) { saveState = true }
+                launchSingleTop = true
+                restoreState = true
             }
         }
     }
 
-    if (showNowPlaying) {
-        NowPlayingOverlay(onDismiss = { showNowPlaying = false })
+    val darkTheme = when (themeMode) {
+        "light" -> false
+        "dark" -> true
+        else -> isSystemInDarkTheme()
+    }
+
+    MonoraTheme(darkTheme = darkTheme) {
+        Box(modifier = Modifier.fillMaxSize().background(colors.background)) {
+            NavHost(
+                navController = navController,
+                startDestination = "home",
+                modifier = Modifier
+                    .fillMaxSize()
+                    .hazeSource(hazeState)
+            ) {
+                composable("home") { HomeScreen(onNavigate = { MonoraActions.onNavigate?.invoke(it) }) }
+                composable("favorites") { FavoritesScreen() }
+                composable("library") { LibraryScreen() }
+                composable("settings") { SettingsScreen() }
+                composable("equalizer") { EqualizerScreen() }
+                composable("folders") { FoldersScreen(onOpenNowPlaying = { showNowPlaying = true }) }
+            }
+
+            Column(
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .padding(bottom = 14.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                if (playerState.currentTrack != null) {
+                    VinylMiniPlayer(hazeState)
+                    Spacer(modifier = Modifier.height(10.dp))
+                }
+                GlassBottomNav(
+                    hazeState = hazeState,
+                    currentRoute = currentTab,
+                    onNavigate = { route ->
+                        currentTab = route
+                        navController.navigate(route) {
+                            popUpTo(navController.graph.startDestinationId) { saveState = true }
+                            launchSingleTop = true
+                            restoreState = true
+                        }
+                    }
+                )
+            }
+        }
+
+        if (showNowPlaying) {
+            NowPlayingOverlay(onDismiss = { showNowPlaying = false })
+        }
     }
 }

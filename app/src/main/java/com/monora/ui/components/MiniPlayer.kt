@@ -27,6 +27,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -36,7 +37,7 @@ import com.monora.playback.PlayerState
 import com.monora.ui.theme.MonoraTheme
 
 @Composable
-fun MiniPlayer(onOpenNowPlaying: () -> Unit) {
+fun MiniPlayer() {
     val colors = MonoraTheme.colors
     val playerState by PlayerState.state.collectAsStateSafe()
     val position = PlaybackPositionState(playerState.isPlaying)
@@ -52,12 +53,12 @@ fun MiniPlayer(onOpenNowPlaying: () -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .background(colors.surface)
-            .padding(bottom = 80.dp)
+            .background(colors.surface.copy(alpha = 0.88f))
+            .clickable { MonoraActions.openNowPlaying() }
             .pointerInput(Unit) {
                 detectVerticalDragGestures { change, dragAmount ->
                     change.consume()
-                    if (dragAmount < -24) onOpenNowPlaying()
+                    if (dragAmount < -24) MonoraActions.openNowPlaying()
                 }
             }
     ) {
@@ -72,14 +73,13 @@ fun MiniPlayer(onOpenNowPlaying: () -> Unit) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .clickable { onOpenNowPlaying() }
-                .padding(horizontal = 12.dp, vertical = 10.dp),
+                .padding(horizontal = 16.dp, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             TrackCover(
                 path = track.path,
                 albumId = TrackRepository.albumIdFor(track.path),
-                modifier = Modifier.size(44.dp)
+                modifier = Modifier.size(46.dp)
             )
             Spacer(modifier = Modifier.width(14.dp))
             Column(modifier = Modifier.weight(1f)) {

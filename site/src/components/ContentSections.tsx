@@ -167,8 +167,8 @@ export function InstallGuide() {
           ))}
         </ol>
         <div className="center-actions">
-          <a className="btn-primary" href="/Monora-v1.0.0.apk" download>
-            Download v1.0.0
+          <a className="btn-primary" href="/Monora-v1.1.0.apk" download>
+            Download v1.1.0
           </a>
         </div>
       </div>

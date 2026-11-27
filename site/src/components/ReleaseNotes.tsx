@@ -1,10 +1,11 @@
 const notes = [
-  "The first build of the native engine — MediaCodec decode into a float AAudio pipeline",
-  "Library, folders and a queue with instant track changes",
-  "Synced lyrics from LRCLIB on the now playing screen",
-  "Five-band equalizer with six presets and a custom vertical slider",
-  "Home screen widget with play, pause and skip",
-  "Signed release APK; the only network call is the lyrics lookup"
+  "New home screen with featured music, listening stats and play counts",
+  "Favorites — tap the heart on any song to keep it here",
+  "Library tabs for songs, albums and artists with A-Z index and sorting",
+  "Vinyl-disc mini player and a floating liquid-glass navigation bar",
+  "199 built-in nature covers for songs without embedded artwork",
+  "Synced lyrics, five-band equalizer, home screen widget",
+  "Light, dark and system themes; signed release APK"
 ];
 
 export default function ReleaseNotes() {
@@ -12,8 +13,8 @@ export default function ReleaseNotes() {
     <section className="section section-tint">
       <div className="container">
         <div className="section-head">
-          <p className="section-eyebrow">Version 1.0.0</p>
-          <h2>Inside the first release</h2>
+          <p className="section-eyebrow">Version 1.1.0</p>
+          <h2>Inside version 1.1.0</h2>
           <p className="lede">
             Everything the first public build ships, nothing held back.
           </p>

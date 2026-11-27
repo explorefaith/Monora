@@ -70,6 +70,7 @@ object PlayerState : EngineListener {
     override fun onTrackStarted(index: Int) {
         snapshot.value = snapshot.value.copy(currentIndex = index, isPlaying = true)
         MonoraEngine.setVolume(volumeLevel)
+        snapshot.value.currentTrack?.let { com.monora.library.LocalData.recordPlay(it.path) }
     }
 
     override fun onQueueEnded() {
