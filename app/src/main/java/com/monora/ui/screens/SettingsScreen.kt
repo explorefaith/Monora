@@ -145,7 +145,6 @@ fun SettingsScreen() {
                     icon = Icons.Filled.Cloud,
                     title = "ONLINE CATALOGS",
                     subtitle = "YouTube · Audius · Jamendo catalogs",
-                    onClick = { MonoraActions.navigate("explore") }
                 ) {
                     val savedKey by LocalData.jamendoKey.collectAsStateSafe()
                     var keyInput by remember(savedKey) { mutableStateOf(savedKey) }
@@ -296,7 +295,7 @@ private fun SettingsCard(
             .background(colors.surface)
             .clickable {
                 if (content != null) cardExpanded = !cardExpanded
-                onClick?.invoke()
+                else onClick?.invoke()
             }
             .padding(horizontal = 18.dp, vertical = 16.dp)
     ) {

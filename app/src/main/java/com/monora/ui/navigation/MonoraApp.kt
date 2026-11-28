@@ -128,7 +128,7 @@ fun MonoraApp() {
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 if (playerState.currentTrack != null) {
-                    VinylMiniPlayer(hazeState)
+                    VinylMiniPlayer()
                     Spacer(modifier = Modifier.height(10.dp))
                 }
                 GlassBottomNav(

@@ -133,7 +133,7 @@ fun FoldersScreen(onOpenNowPlaying: () -> Unit) {
                     }
                 )
             }
-            item { Spacer(modifier = Modifier.height(160.dp)) }
+            item { Spacer(modifier = Modifier.height(190.dp)) }
         }
     }
 }

@@ -42,11 +42,9 @@ import com.monora.library.TrackRepository
 import com.monora.playback.MonoraActions
 import com.monora.playback.PlayerState
 import dev.chrisbanes.haze.HazeState
-import dev.chrisbanes.haze.hazeEffect
-import dev.chrisbanes.haze.materials.HazeMaterials
 
 @Composable
-fun VinylMiniPlayer(hazeState: HazeState) {
+fun VinylMiniPlayer() {
     val playerState by PlayerState.state.collectAsStateSafe()
     val position = PlaybackPositionState(playerState.isPlaying)
     val track = playerState.currentTrack ?: return
@@ -64,7 +62,7 @@ fun VinylMiniPlayer(hazeState: HazeState) {
             .fillMaxWidth()
             .padding(horizontal = 14.dp)
             .clip(RoundedCornerShape(30.dp))
-            .hazeEffect(hazeState, style = HazeMaterials.thin(containerColor = Color(0xFFFBFAF7)))
+            .background(Color(0xFFFBFAF7).copy(alpha = 0.96f))
             .clickable { MonoraActions.openNowPlaying() }
             .padding(horizontal = 14.dp, vertical = 10.dp)
     ) {

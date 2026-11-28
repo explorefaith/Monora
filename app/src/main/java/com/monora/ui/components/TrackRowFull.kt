@@ -69,14 +69,15 @@ fun TrackRowFull(
                     color = colors.textSecondary,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f, fill = false)
+                    modifier = Modifier.weight(1f, fill = true)
                 )
                 if (plays > 0) {
                     Text(
-                        text = " · $plays plays",
-                        fontSize = 11.5.sp,
+                        text = "$plays plays",
+                        fontSize = 11.sp,
                         color = colors.textDisabled,
-                        maxLines = 1
+                        maxLines = 1,
+                        modifier = Modifier.padding(start = 6.dp)
                     )
                 }
             }

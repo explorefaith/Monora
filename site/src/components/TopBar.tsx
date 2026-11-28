@@ -12,7 +12,7 @@ export default function TopBar() {
           <a href="#specs">Details</a>
           <a href="#install">Install</a>
         </nav>
-        <a className="nav-download" href="/Monora-v1.3.0.apk" download>
+        <a className="nav-download" href="/Monora-v1.3.1.apk" download>
           Download
         </a>
       </div>

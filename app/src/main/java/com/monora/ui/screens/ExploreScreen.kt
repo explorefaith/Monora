@@ -506,12 +506,13 @@ private fun DiscoverRow(
                     color = colors.textSecondary,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f, fill = false)
+                    modifier = Modifier.weight(1f, fill = true)
                 )
                 Text(
-                    text = " · ${track.source}",
+                    text = track.source,
                     fontSize = 10.sp,
-                    color = colors.textDisabled
+                    color = colors.textDisabled,
+                    modifier = Modifier.padding(start = 6.dp)
                 )
             }
         }

@@ -30,7 +30,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -111,6 +114,7 @@ fun NowPlayingOverlay(onDismiss: () -> Unit) {
             modifier = Modifier
                 .fillMaxSize()
                 .statusBarsPadding()
+                .verticalScroll(rememberScrollState())
         ) {
             Row(
                 modifier = Modifier
@@ -158,30 +162,26 @@ fun NowPlayingOverlay(onDismiss: () -> Unit) {
             }
 
             if (!showLyrics) {
-                Box(
+                VinylDisc(
+                    fraction = animatedFraction,
+                    isPlaying = playerState.isPlaying,
+                    trackPath = track.path,
+                    thumbnail = track.thumbnail,
+                    albumId = TrackRepository.albumIdFor(track.path),
+                    onSeekFraction = { fractionRequested ->
+                        if (track.durationMs > 0) {
+                            PlayerState.seek((fractionRequested * track.durationMs).toLong())
+                        }
+                    },
                     modifier = Modifier
                         .fillMaxWidth()
-                        .weight(1.15f),
-                    contentAlignment = Alignment.Center
-                ) {
-                    VinylDisc(
-                        fraction = animatedFraction,
-                        isPlaying = playerState.isPlaying,
-                        trackPath = track.path,
-                        thumbnail = track.thumbnail,
-                        albumId = TrackRepository.albumIdFor(track.path),
-                        onSeekFraction = { fractionRequested ->
-                            if (track.durationMs > 0) {
-                                PlayerState.seek((fractionRequested * track.durationMs).toLong())
-                            }
-                        }
-                    )
-                }
+                        .padding(top = 14.dp)
+                )
             } else {
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .weight(1.15f),
+                        .height(340.dp),
                     contentAlignment = Alignment.Center
                 ) {
                     LyricsPanel(track = track, positionMs = position.positionMs)
@@ -336,7 +336,7 @@ fun NowPlayingOverlay(onDismiss: () -> Unit) {
                     color = colors.accent
                 )
             }
-            Spacer(modifier = Modifier.height(6.dp))
+            Spacer(modifier = Modifier.height(10.dp))
         }
 
         AnimatedVisibility(
@@ -375,7 +375,8 @@ private fun VinylDisc(
     trackPath: String,
     thumbnail: String,
     albumId: Long,
-    onSeekFraction: (Float) -> Unit
+    onSeekFraction: (Float) -> Unit,
+    modifier: Modifier = Modifier
 ) {
     val colors = MonoraTheme.colors
     val spin = rememberInfiniteTransition(label = "disc")
@@ -393,7 +394,7 @@ private fun VinylDisc(
     )
 
     Box(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
             .aspectRatio(1f)
             .padding(horizontal = 30.dp)

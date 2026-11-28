@@ -180,7 +180,7 @@ fun EqualizerScreen() {
                 )
             }
         }
-        Spacer(modifier = Modifier.height(96.dp))
+        Spacer(modifier = Modifier.height(190.dp))
     }
 }
 
