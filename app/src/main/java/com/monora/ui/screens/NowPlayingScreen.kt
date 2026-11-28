@@ -172,7 +172,7 @@ fun NowPlayingOverlay(onDismiss: () -> Unit) {
                         albumId = TrackRepository.albumIdFor(track.path),
                         onSeekFraction = { fractionRequested ->
                             if (track.durationMs > 0) {
-                                MonoraEngine.seek((fractionRequested * track.durationMs).toLong())
+                                PlayerState.seek((fractionRequested * track.durationMs).toLong())
                             }
                         }
                     )

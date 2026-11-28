@@ -94,7 +94,7 @@ class PlaybackService : Service() {
         }
 
         override fun onSeekTo(positionMs: Long) {
-            MonoraEngine.seek(positionMs)
+            PlayerState.seek(positionMs)
         }
     }
 
@@ -111,7 +111,7 @@ class PlaybackService : Service() {
             )
             .setState(
                 if (state.isPlaying) PlaybackStateCompat.STATE_PLAYING else PlaybackStateCompat.STATE_PAUSED,
-                MonoraEngine.positionMs(),
+                PlayerState.positionMs(),
                 1.0f
             )
             .build()

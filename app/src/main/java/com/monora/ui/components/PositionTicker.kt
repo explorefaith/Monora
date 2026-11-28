@@ -4,7 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
-import com.monora.audio.MonoraEngine
+import com.monora.playback.PlayerState
 import kotlinx.coroutines.delay
 
 data class PlaybackPosition(
@@ -14,10 +14,10 @@ data class PlaybackPosition(
 
 @Composable
 fun PlaybackPositionState(isPlaying: Boolean): PlaybackPosition {
-    val initial = remember { PlaybackPosition(MonoraEngine.positionMs(), MonoraEngine.durationMs()) }
+    val initial = remember { PlaybackPosition(PlayerState.positionMs(), PlayerState.durationMs()) }
     val position by produceState(initial, isPlaying) {
         while (true) {
-            value = PlaybackPosition(MonoraEngine.positionMs(), MonoraEngine.durationMs())
+            value = PlaybackPosition(PlayerState.positionMs(), PlayerState.durationMs())
             delay(if (isPlaying) 120L else 500L)
         }
     }
