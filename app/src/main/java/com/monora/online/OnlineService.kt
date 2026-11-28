@@ -2,25 +2,33 @@ package com.monora.online
 
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import okhttp3.OkHttpClient
+import okhttp3.Request
+import org.schabi.newpipe.extractor.MediaFormat
 import org.schabi.newpipe.extractor.ServiceList
+import org.schabi.newpipe.extractor.search.SearchInfo
+import org.schabi.newpipe.extractor.services.youtube.linkHandler.YoutubeSearchQueryHandlerFactory
 import org.schabi.newpipe.extractor.stream.StreamInfo
 import org.schabi.newpipe.extractor.stream.StreamInfoItem
-import org.schabi.newpipe.extractor.services.youtube.linkHandler.YoutubeSearchQueryHandlerFactory
-import org.schabi.newpipe.extractor.MediaFormat
+import java.util.concurrent.TimeUnit
 
 data class OnlineTrack(
-    val url: String,
+    val source: String,
+    val id: String,
     val title: String,
     val uploader: String,
     val durationMs: Long,
-    val thumbnailUrl: String
+    val coverUrl: String,
+    val playbackUrl: String,
+    val needsResolve: Boolean,
+    val downloadUrl: String?
 )
 
 object OnlineService {
 
     private val searchCache = mutableMapOf<String, List<OnlineTrack>>()
 
-    val moodChips = listOf(
+    val youtubeCategories = listOf(
         "Quick Picks" to "top music this week",
         "Energy" to "high energy songs",
         "Relax" to "relaxing calm songs",
@@ -29,7 +37,7 @@ object OnlineService {
     )
 
     fun queryFor(chip: String): String =
-        moodChips.firstOrNull { it.first == chip }?.second ?: chip
+        youtubeCategories.firstOrNull { it.first == chip }?.second ?: chip
 
     suspend fun search(query: String): List<OnlineTrack> = withContext(Dispatchers.IO) {
         ExtractorInit.init()
@@ -41,18 +49,22 @@ object OnlineService {
                 listOf(YoutubeSearchQueryHandlerFactory.MUSIC_SONGS),
                 ""
             )
-            val info = org.schabi.newpipe.extractor.search.SearchInfo.getInfo(service, handler)
+            val info = SearchInfo.getInfo(service, handler)
             info.relatedItems
                 .filterIsInstance<StreamInfoItem>()
                 .filter { it.duration >= 30 }
                 .take(20)
                 .map { item ->
                     OnlineTrack(
-                        url = item.url,
+                        source = "youtube",
+                        id = item.url,
                         title = item.name ?: "Unknown",
                         uploader = item.uploaderName ?: "YouTube",
                         durationMs = item.duration * 1000L,
-                        thumbnailUrl = item.thumbnails.lastOrNull()?.url ?: ""
+                        coverUrl = item.thumbnails.lastOrNull()?.url ?: "",
+                        playbackUrl = item.url,
+                        needsResolve = true,
+                        downloadUrl = null
                     )
                 }
         }.getOrElse { emptyList() }

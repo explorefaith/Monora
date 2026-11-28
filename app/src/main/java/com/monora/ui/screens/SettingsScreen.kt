@@ -143,10 +143,46 @@ fun SettingsScreen() {
             item {
                 SettingsCard(
                     icon = Icons.Filled.Cloud,
-                    title = "ONLINE",
-                    subtitle = "YouTube powered search · Explore tab",
+                    title = "ONLINE CATALOGS",
+                    subtitle = "YouTube · Audius · Jamendo catalogs",
                     onClick = { MonoraActions.navigate("explore") }
-                )
+                ) {
+                    val savedKey by LocalData.jamendoKey.collectAsStateSafe()
+                    var keyInput by remember(savedKey) { mutableStateOf(savedKey) }
+                    Text(
+                        text = "Jamendo API key (free at developer.jamendo.com)",
+                        fontSize = 12.sp,
+                        color = colors.textSecondary
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Box(
+                            modifier = Modifier
+                                .weight(1f)
+                                .clip(RoundedCornerShape(10.dp))
+                                .background(colors.background)
+                                .padding(horizontal = 12.dp, vertical = 9.dp)
+                        ) {
+                            androidx.compose.foundation.text.BasicTextField(
+                                value = keyInput,
+                                onValueChange = { keyInput = it },
+                                singleLine = true,
+                                textStyle = androidx.compose.ui.text.TextStyle(
+                                    fontSize = 13.sp,
+                                    color = colors.textPrimary
+                                )
+                            )
+                        }
+                        Spacer(modifier = Modifier.width(10.dp))
+                        Text(
+                            text = "SAVE",
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            color = colors.accent,
+                            modifier = Modifier.clickable { LocalData.setJamendoKey(keyInput.trim()) }
+                        )
+                    }
+                }
             }
 
             item {

@@ -33,6 +33,8 @@ object LocalData {
     private val favoritesKey = stringSetPreferencesKey("favorites")
     private val statsKey = stringPreferencesKey("play_stats")
     private val themeKey = stringPreferencesKey("theme_mode")
+    private val jamendoKeyPref = stringPreferencesKey("jamendo_key")
+    private val artworkKey = stringPreferencesKey("download_artwork")
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
@@ -44,6 +46,12 @@ object LocalData {
 
     private val themeState = MutableStateFlow("system")
     val themeMode: StateFlow<String> = themeState.asStateFlow()
+
+    private val jamendoKeyState = MutableStateFlow("")
+    val jamendoKey: StateFlow<String> = jamendoKeyState.asStateFlow()
+
+    private val artworkState = MutableStateFlow<Map<String, String>>(emptyMap())
+    val artworkMap: StateFlow<Map<String, String>> = artworkState.asStateFlow()
 
     private lateinit var appContext: Context
 
@@ -61,7 +69,38 @@ object LocalData {
             }.getOrDefault(emptyMap())
             statsState.value = ListeningStats(plays, plays.values.sum())
             themeState.value = prefs[themeKey] ?: "system"
+            jamendoKeyState.value = prefs[jamendoKeyPref] ?: ""
+            val storedArt = prefs[artworkKey] ?: "{}"
+            val artMap = runCatching {
+                Json.parseToJsonElement(storedArt).jsonObject.entries.associate { (key, value) ->
+                    key to value.jsonPrimitive.content
+                }
+            }.getOrDefault(emptyMap())
+            artworkState.value = artMap
         }
+    }
+
+    fun setJamendoKey(key: String) {
+        jamendoKeyState.value = key
+        scope.launch {
+            appContext.monoraDataStore.edit { it[jamendoKeyPref] = key }
+        }
+    }
+
+    fun setArtworkFor(fileName: String, coverUrl: String) {
+        val updated = artworkState.value + (fileName to coverUrl)
+        artworkState.value = updated
+        scope.launch {
+            val json = buildJsonObject {
+                updated.forEach { (key, value) -> put(key, value) }
+            }
+            appContext.monoraDataStore.edit { it[artworkKey] = json.toString() }
+        }
+    }
+
+    fun artworkFor(path: String): String? {
+        val fileName = path.substringAfterLast('/')
+        return artworkState.value.entries.firstOrNull { path.endsWith(it.key) }?.value
     }
 
     fun toggleFavorite(path: String) {

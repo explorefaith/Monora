@@ -13,8 +13,8 @@ export default function ReleaseNotes() {
     <section className="section section-tint">
       <div className="container">
         <div className="section-head">
-          <p className="section-eyebrow">Version 1.2.0</p>
-          <h2>Inside version 1.2.0</h2>
+          <p className="section-eyebrow">Version 1.3.0</p>
+          <h2>Inside version 1.3.0</h2>
           <p className="lede">
             Everything the first public build ships, nothing held back.
           </p>

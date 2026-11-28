@@ -12,7 +12,7 @@ export default function Footer() {
           </div>
           <div className="foot-col">
             <h4>Product</h4>
-            <a href="/Monora-v1.2.3.apk" download>Download APK</a>
+            <a href="/Monora-v1.3.0.apk" download>Download APK</a>
             <a href="#install">Install guide</a>
             <a href="#faq">Questions</a>
           </div>
@@ -31,7 +31,7 @@ export default function Footer() {
         </div>
         <div className="foot-base">
           <span>© 2026 Monora</span>
-          <span>Version 1.2.3 · Signed release</span>
+          <span>Version 1.3.0 · Signed release</span>
         </div>
       </div>
     </footer>

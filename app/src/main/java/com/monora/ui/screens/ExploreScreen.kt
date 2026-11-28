@@ -1,5 +1,6 @@
 package com.monora.ui.screens
 
+import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -8,7 +9,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -20,10 +20,12 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CloudOff
+import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
@@ -51,13 +53,29 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import com.monora.audio.NativeTrack
+import com.monora.library.LocalData
+import com.monora.library.MusicDownloader
 import com.monora.library.TrackRepository
+import com.monora.online.AudiusClient
+import com.monora.online.JamendoClient
 import com.monora.online.OnlineService
 import com.monora.online.OnlineTrack
 import com.monora.playback.MonoraActions
 import com.monora.playback.PlayerState
+import com.monora.ui.components.collectAsStateSafe
 import com.monora.ui.theme.MonoraTheme
 import kotlinx.coroutines.launch
+
+private val discoverSources = listOf("AUDIUS", "JAMENDO", "YOUTUBE")
+
+private val audiusCategories = listOf(
+    "Trending Week", "Underground", "Electronic", "Hip-Hop",
+    "Bangla", "Hindi", "English"
+)
+
+private val jamendoCategories = listOf(
+    "Latest Releases", "Popular Week", "Bangla", "Hindi", "English"
+)
 
 @Composable
 fun ExploreScreen() {
@@ -65,53 +83,121 @@ fun ExploreScreen() {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
 
+    var source by rememberSaveable { mutableStateOf("AUDIUS") }
+    var category by rememberSaveable { mutableStateOf("Trending Week") }
     var searchInput by rememberSaveable { mutableStateOf("") }
-    var activeQuery by rememberSaveable { mutableStateOf(OnlineService.queryFor("Quick Picks")) }
-    var results by remember { mutableStateOf<List<OnlineTrack>>(emptyList()) }
+    var results by remember { mutableStateOf(listOf<OnlineTrack>()) }
     var loading by remember { mutableStateOf(true) }
     var failed by remember { mutableStateOf(false) }
+    var notice by remember { mutableStateOf<String?>(null) }
     var resolvingUrl by remember { mutableStateOf<String?>(null) }
+    var downloadingUrl by remember { mutableStateOf<String?>(null) }
+    val jamendoKey by LocalData.jamendoKey.collectAsStateSafe()
 
-    fun runSearch(query: String, retries: Int = 1) {
+    fun categoriesFor(sourceName: String): List<String> = when (sourceName) {
+        "AUDIUS" -> audiusCategories
+        "JAMENDO" -> jamendoCategories
+        else -> OnlineService.youtubeCategories.map { it.first }
+    }
+
+    fun runSearch(query: String) {
         loading = true
         failed = false
+        notice = null
         scope.launch {
-            var found = OnlineService.search(query)
-            if (found.isEmpty() && retries > 0) {
-                kotlinx.coroutines.delay(1200)
-                found = OnlineService.search(query)
+            val found = when (source) {
+                "AUDIUS" -> AudiusClient.searchAudius(query)
+                "JAMENDO" -> {
+                    if (!JamendoClient.isConfigured(jamendoKey)) {
+                        notice = "Add your free Jamendo API key in Settings → ONLINE"
+                        emptyList()
+                    } else JamendoClient.search(jamendoKey, query)
+                }
+                else -> OnlineService.search(query)
             }
             results = found
             loading = false
-            failed = found.isEmpty()
+            failed = found.isEmpty() && notice == null
         }
     }
 
-    LaunchedEffect(activeQuery) {
-        runSearch(activeQuery)
+    fun loadCategory(categoryName: String) {
+        loading = true
+        failed = false
+        notice = null
+        results = emptyList()
+        scope.launch {
+            val found = when (source) {
+                "AUDIUS" -> when (categoryName) {
+                    "Trending Week" -> AudiusClient.trending()
+                    "Underground" -> AudiusClient.trending(underground = true)
+                    "Electronic", "Hip-Hop" -> AudiusClient.trending(genre = categoryName)
+                    else -> AudiusClient.searchAudius("$categoryName song")
+                }
+                "JAMENDO" -> {
+                    if (!JamendoClient.isConfigured(jamendoKey)) {
+                        notice = "Add your free Jamendo API key in Settings → ONLINE (developer.jamendo.com)"
+                        failed = true
+                        emptyList()
+                    } else when (categoryName) {
+                        "Latest Releases" -> JamendoClient.latest(jamendoKey)
+                        "Popular Week" -> JamendoClient.popular(jamendoKey)
+                        else -> JamendoClient.search(jamendoKey, categoryName)
+                    }
+                }
+                else -> OnlineService.search(OnlineService.queryFor(categoryName))
+            }
+            results = found
+            loading = false
+            failed = found.isEmpty() && notice == null
+        }
+    }
+
+    LaunchedEffect(source, category, jamendoKey) {
+        loadCategory(category)
     }
 
     fun playOnline(track: OnlineTrack) {
         if (resolvingUrl != null) return
-        resolvingUrl = track.url
+        resolvingUrl = track.playbackUrl
         scope.launch {
-            val audioUrl = OnlineService.resolveAudioStreamUrl(track.url)
+            val audioUrl = if (track.needsResolve) {
+                OnlineService.resolveAudioStreamUrl(track.playbackUrl)
+            } else {
+                AudiusClient.resolveRedirect(track.playbackUrl)
+            }
             resolvingUrl = null
             if (audioUrl == null) {
-                failed = true
+                notice = "Could not resolve this track — try another one."
                 return@launch
             }
             val native = NativeTrack(
                 path = audioUrl,
                 title = track.title,
                 artist = track.uploader,
-                album = "Online",
+                album = "Discover",
                 durationMs = track.durationMs,
-                thumbnail = track.thumbnailUrl
+                thumbnail = track.coverUrl
             )
             PlayerState.setQueue(listOf(native), 0)
             MonoraActions.startService(context)
             MonoraActions.openNowPlaying()
+        }
+    }
+
+    fun downloadTrack(track: OnlineTrack) {
+        if (downloadingUrl != null) return
+        downloadingUrl = track.playbackUrl
+        scope.launch {
+            val saved = MusicDownloader.download(track, jamendoKey)
+            downloadingUrl = null
+            if (saved != null) {
+                LocalData.setArtworkFor(saved, track.coverUrl)
+                TrackRepository.load(context)
+                Toast.makeText(context, "Saved — check Library", Toast.LENGTH_SHORT).show()
+            } else {
+                Toast.makeText(context, "Download failed", Toast.LENGTH_SHORT).show()
+            }
         }
     }
 
@@ -127,7 +213,7 @@ fun ExploreScreen() {
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = "Explore",
+                        text = "Discover",
                         fontSize = 32.sp,
                         fontWeight = FontWeight.Bold,
                         color = colors.textPrimary
@@ -151,9 +237,32 @@ fun ExploreScreen() {
             }
 
             item {
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    discoverSources.forEach { sourceName ->
+                        val selected = source == sourceName
+                        Text(
+                            text = sourceName,
+                            fontSize = 13.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            color = if (selected) colors.onAccent else colors.textPrimary,
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(999.dp))
+                                .background(if (selected) colors.accent else colors.surface)
+                                .clickable {
+                                    source = sourceName
+                                    category = categoriesFor(sourceName).first()
+                                }
+                                .padding(horizontal = 16.dp, vertical = 9.dp)
+                        )
+                    }
+                }
+            }
+
+            item {
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
+                        .padding(top = 16.dp)
                         .height(48.dp)
                         .clip(RoundedCornerShape(14.dp))
                         .background(colors.surface),
@@ -167,13 +276,13 @@ fun ExploreScreen() {
                     )
                     if (searchInput.isEmpty()) {
                         Text(
-                            text = "Search online songs, artists, albums",
+                            text = "Search $source catalog",
                             fontSize = 13.sp,
                             color = colors.textDisabled,
                             modifier = Modifier.padding(start = 42.dp)
                         )
                     }
-                    androidx.compose.foundation.text.BasicTextField(
+                    BasicTextField(
                         value = searchInput,
                         onValueChange = { searchInput = it },
                         singleLine = true,
@@ -184,10 +293,7 @@ fun ExploreScreen() {
                         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                         keyboardActions = KeyboardActions(
                             onSearch = {
-                                if (searchInput.isNotBlank()) {
-                                    activeQuery = searchInput
-                                    runSearch(searchInput)
-                                }
+                                if (searchInput.isNotBlank()) runSearch(searchInput)
                             }
                         ),
                         modifier = Modifier
@@ -198,35 +304,39 @@ fun ExploreScreen() {
             }
 
             item {
-                androidx.compose.foundation.lazy.LazyRow(
+                LazyRow(
+                    modifier = Modifier.padding(top = 16.dp, bottom = 8.dp),
                     horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
-                    item {
-                        OnlineService.moodChips.forEach { (chip, query) ->
-                            val selected = activeQuery == query
-                            Text(
-                                text = chip,
-                                fontSize = 13.sp,
-                                fontWeight = FontWeight.Medium,
-                                color = if (selected) colors.onAccent else colors.textPrimary,
-                                modifier = Modifier
-                                    .clip(RoundedCornerShape(999.dp))
-                                    .background(if (selected) colors.accent else colors.surface)
-                                    .clickable {
-                                        searchInput = ""
-                                        activeQuery = query
-                                        runSearch(query)
-                                    }
-                                    .padding(horizontal = 16.dp, vertical = 9.dp)
-                            )
-                        }
+                    items(categoriesFor(source).size) { index ->
+                        val categoryName = categoriesFor(source)[index]
+                        val selected = category == categoryName
+                        Text(
+                            text = categoryName,
+                            fontSize = 13.sp,
+                            fontWeight = FontWeight.Medium,
+                            color = if (selected) colors.onAccent else colors.textPrimary,
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(999.dp))
+                                .background(if (selected) colors.accent else colors.surface)
+                                .clickable {
+                                    category = categoryName
+                                    loadCategory(categoryName)
+                                }
+                                .padding(horizontal = 16.dp, vertical = 9.dp)
+                        )
                     }
                 }
             }
 
             item {
                 Text(
-                    text = if (failed) "CONNECTION FAILED" else "RESULTS",
+                    text = when {
+                        notice != null -> "NOTICE"
+                        failed -> "NOTHING FOUND"
+                        loading -> "LOADING"
+                        else -> category.uppercase()
+                    },
                     fontSize = 12.sp,
                     fontWeight = FontWeight.SemiBold,
                     letterSpacing = 1.5.sp,
@@ -244,6 +354,28 @@ fun ExploreScreen() {
                         CircularProgressIndicator(color = colors.accent, modifier = Modifier.size(30.dp))
                     }
                 }
+            } else if (notice != null) {
+                item {
+                    Column(
+                        modifier = Modifier.fillMaxWidth().padding(top = 50.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        Text(
+                            text = notice!!,
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.Medium,
+                            color = colors.textPrimary,
+                            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                            modifier = Modifier.padding(horizontal = 12.dp)
+                        )
+                        Text(
+                            text = "developer.jamendo.com gives a free key instantly.",
+                            fontSize = 12.sp,
+                            color = colors.textSecondary,
+                            modifier = Modifier.padding(top = 8.dp)
+                        )
+                    }
+                }
             } else if (failed || results.isEmpty()) {
                 item {
                     Column(
@@ -257,14 +389,14 @@ fun ExploreScreen() {
                             modifier = Modifier.size(40.dp)
                         )
                         Text(
-                            text = "Could not reach YouTube",
+                            text = "Nothing found in this catalog",
                             fontSize = 15.sp,
                             fontWeight = FontWeight.SemiBold,
                             color = colors.textPrimary,
                             modifier = Modifier.padding(top = 14.dp)
                         )
                         Text(
-                            text = "Check the connection and try again.",
+                            text = "Check the connection or try another category.",
                             fontSize = 13.sp,
                             color = colors.textSecondary,
                             modifier = Modifier.padding(top = 6.dp)
@@ -278,7 +410,7 @@ fun ExploreScreen() {
                             modifier = Modifier
                                 .padding(top = 18.dp)
                                 .clip(RoundedCornerShape(999.dp))
-                                .clickable { runSearch(activeQuery) }
+                                .clickable { loadCategory(category) }
                                 .padding(horizontal = 18.dp, vertical = 9.dp)
                         )
                     }
@@ -286,16 +418,17 @@ fun ExploreScreen() {
             } else {
                 items(results.size) { index ->
                     val track = results[index]
-                    OnlineRow(
+                    DiscoverRow(
                         track = track,
-                        resolving = resolvingUrl == track.url,
-                        onClick = { playOnline(track) }
+                        busy = resolvingUrl == track.playbackUrl || downloadingUrl == track.playbackUrl,
+                        onPlay = { playOnline(track) },
+                        onDownload = { downloadTrack(track) }
                     )
                 }
             }
         }
 
-        if (resolvingUrl != null) {
+        if (resolvingUrl != null || downloadingUrl != null) {
             Box(
                 modifier = Modifier
                     .fillMaxSize()
@@ -305,7 +438,7 @@ fun ExploreScreen() {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     CircularProgressIndicator(color = colors.accent, modifier = Modifier.size(34.dp))
                     Text(
-                        text = "Resolving stream…",
+                        text = if (resolvingUrl != null) "Resolving stream…" else "Downloading…",
                         fontSize = 13.sp,
                         color = Color.White,
                         modifier = Modifier.padding(top = 14.dp)
@@ -317,30 +450,34 @@ fun ExploreScreen() {
 }
 
 @Composable
-private fun OnlineRow(track: OnlineTrack, resolving: Boolean, onClick: () -> Unit) {
+private fun DiscoverRow(
+    track: OnlineTrack,
+    busy: Boolean,
+    onPlay: () -> Unit,
+    onDownload: () -> Unit
+) {
     val colors = MonoraTheme.colors
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(enabled = !resolving, onClick = onClick)
+            .clickable(onClick = onPlay)
             .padding(vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Box {
             AsyncImage(
-                model = track.thumbnailUrl,
+                model = track.coverUrl,
                 contentDescription = null,
                 contentScale = ContentScale.Crop,
                 modifier = Modifier
-                    .width(112.dp)
-                    .aspectRatio(16f / 10f)
+                    .size(64.dp)
                     .clip(RoundedCornerShape(10.dp))
                     .background(colors.surfaceRaised)
             )
             Box(
                 modifier = Modifier
                     .align(Alignment.BottomEnd)
-                    .padding(6.dp)
+                    .padding(4.dp)
                     .clip(RoundedCornerShape(6.dp))
                     .background(Color(0xFF141311).copy(alpha = 0.85f))
                     .padding(horizontal = 5.dp, vertical = 2.dp)
@@ -351,21 +488,6 @@ private fun OnlineRow(track: OnlineTrack, resolving: Boolean, onClick: () -> Uni
                     color = Color.White
                 )
             }
-            if (resolving) {
-                Box(
-                    modifier = Modifier
-                        .matchParentSize()
-                        .clip(RoundedCornerShape(10.dp))
-                        .background(Color(0xFF141311).copy(alpha = 0.5f)),
-                    contentAlignment = Alignment.Center
-                ) {
-                    CircularProgressIndicator(
-                        color = Color.White,
-                        modifier = Modifier.size(20.dp),
-                        strokeWidth = 2.dp
-                    )
-                }
-            }
         }
         Spacer(modifier = Modifier.width(12.dp))
         Column(modifier = Modifier.weight(1f)) {
@@ -374,24 +496,58 @@ private fun OnlineRow(track: OnlineTrack, resolving: Boolean, onClick: () -> Uni
                 fontSize = 14.sp,
                 fontWeight = FontWeight.SemiBold,
                 color = colors.textPrimary,
-                maxLines = 2,
+                maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
-            Text(
-                text = track.uploader,
-                fontSize = 12.sp,
-                color = colors.textSecondary,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.padding(top = 3.dp)
-            )
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    text = track.uploader,
+                    fontSize = 12.sp,
+                    color = colors.textSecondary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f, fill = false)
+                )
+                Text(
+                    text = " · ${track.source}",
+                    fontSize = 10.sp,
+                    color = colors.textDisabled
+                )
+            }
         }
         Icon(
-            Icons.Filled.PlayArrow,
-            "Play",
-            tint = colors.accent,
-            modifier = Modifier.size(24.dp)
+            Icons.Filled.Download,
+            "Download",
+            tint = colors.textSecondary,
+            modifier = Modifier
+                .size(22.dp)
+                .clickable { onDownload() }
+                .padding(2.dp)
         )
+        Spacer(modifier = Modifier.width(8.dp))
+        Box(
+            modifier = Modifier
+                .size(34.dp)
+                .clip(CircleShape)
+                .background(colors.surfaceRaised)
+                .clickable { onPlay() },
+            contentAlignment = Alignment.Center
+        ) {
+            if (busy) {
+                CircularProgressIndicator(
+                    color = colors.accent,
+                    modifier = Modifier.size(18.dp),
+                    strokeWidth = 2.dp
+                )
+            } else {
+                Icon(
+                    Icons.Filled.PlayArrow,
+                    "Play",
+                    tint = colors.textPrimary,
+                    modifier = Modifier.size(22.dp)
+                )
+            }
+        }
     }
 }
 
