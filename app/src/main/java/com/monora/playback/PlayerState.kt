@@ -52,7 +52,9 @@ object PlayerState : EngineListener {
         while (true) {
             delay(650)
             val state = snapshot.value
-            if (backendState.value == PlayerBackend.Native && state.isPlaying && state.currentTrack != null) {
+            if (backendState.value == PlayerBackend.System) {
+                snapshot.value = snapshot.value.copy(isPlaying = SystemPlayer.isPlaying())
+            } else if (state.isPlaying && state.currentTrack != null) {
                 val position = MonoraEngine.positionMs()
                 if (position == lastPosition) stallTicks += 1 else stallTicks = 0
                 lastPosition = position
@@ -73,6 +75,10 @@ object PlayerState : EngineListener {
         val state = snapshot.value
         backendState.value = PlayerBackend.System
         MonoraEngine.pause()
+        SystemPlayer.onMediaItemChanged = { index ->
+            snapshot.value = snapshot.value.copy(currentIndex = index, isPlaying = true)
+            snapshot.value.currentTrack?.let { LocalData.recordPlay(it.path) }
+        }
         SystemPlayer.playQueue(AppContextHolder.appContext, state.tracks, state.currentIndex.coerceAtLeast(0))
         snapshot.value = state.copy(isPlaying = true, error = reason)
     }
