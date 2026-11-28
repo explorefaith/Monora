@@ -151,6 +151,7 @@ object PlayerState : EngineListener {
         set(value) {
             field = value
             MonoraEngine.setVolume(value)
+            SystemPlayer.setVolume(value)
         }
 
     fun positionMs(): Long {

@@ -111,6 +111,10 @@ object SystemPlayer {
         mainHandler.post { player?.seekTo(positionMs) }
     }
 
+    fun setVolume(volume: Float) {
+        mainHandler.post { player?.volume = volume }
+    }
+
     fun seekToMediaItem(index: Int) {
         mainHandler.post {
             player?.seekTo(index, 0L)

@@ -230,8 +230,8 @@ class PlaybackService : Service() {
     private val focusListener = AudioManager.OnAudioFocusChangeListener { change ->
         when (change) {
             AudioManager.AUDIOFOCUS_LOSS, AudioManager.AUDIOFOCUS_LOSS_TRANSIENT -> pausePlayback()
-            AudioManager.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK -> MonoraEngine.setVolume(0.35f)
-            AudioManager.AUDIOFOCUS_GAIN -> MonoraEngine.setVolume(1.0f)
+            AudioManager.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK -> PlayerState.volumeLevel = 0.35f
+            AudioManager.AUDIOFOCUS_GAIN -> PlayerState.volumeLevel = 1.0f
         }
     }
 

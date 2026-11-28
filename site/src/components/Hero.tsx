@@ -14,8 +14,8 @@ export default function Hero() {
           in C++. No account. No streaming. No noise.
         </p>
         <div className="hero-actions">
-          <a className="btn-primary" href="/Monora-v1.2.2.apk" download>
-            Download v1.2.2
+          <a className="btn-primary" href="/Monora-v1.2.3.apk" download>
+            Download v1.2.3
           </a>
           <a className="btn-quiet" href="#previews">
             See what&rsquo;s inside

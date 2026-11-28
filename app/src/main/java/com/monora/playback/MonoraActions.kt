@@ -17,11 +17,11 @@ object MonoraActions {
     }
 
     fun skipNext() {
-        MonoraEngine.skipNext()
+        PlayerState.skipNext()
     }
 
     fun skipPrevious() {
-        MonoraEngine.skipPrevious()
+        PlayerState.skipPrevious()
     }
 
     fun startService(context: Context) {
